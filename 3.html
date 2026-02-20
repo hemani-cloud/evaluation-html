@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark / Light Toggle</title>
+
+  <style>
+    /* Smooth transition */
+    body, .card, button {
+      transition: background 0.4s, color 0.4s, border-color 0.4s;
+    }
+
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      background:#f3f4f6;
+      color:#111;
+    }
+
+    /* Dark mode (when class is added) */
+    body.dark{
+      background:#0f172a;
+      color:#fff;
+    }
+
+    .card{
+      width:340px;
+      padding:20px;
+      border-radius:10px;
+      background:#fff;
+      border:1px solid #ddd;
+      text-align:center;
+    }
+
+    body.dark .card{
+      background:#111827;
+      border-color:#334155;
+    }
+
+    button{
+      margin-top:15px;
+      padding:10px 14px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      background:#fff;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    body.dark button{
+      background:#0b1220;
+      color:#fff;
+      border-color:#334155;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Dark / Light Mode</h2>
+    <p>Click the button to change theme.</p>
+
+    <button id="toggleBtn">🌙 Dark</button>
+  </div>
+
+  <script>
+    const body = document.body;
+    const btn = document.getElementById("toggleBtn");
+
+    // 1) Load saved mode on page load
+    const savedMode = localStorage.getItem("mode"); // "dark" or "light"
+
+    if(savedMode === "dark"){
+      body.classList.add("dark");
+      btn.innerHTML = "☀️ Light";
+    } else {
+      btn.innerHTML = "🌙 Dark";
+    }
+
+    // 2) Toggle mode on click
+    btn.addEventListener("click", () => {
+      body.classList.toggle("dark");
+
+      if(body.classList.contains("dark")){
+        localStorage.setItem("mode", "dark");
+        btn.innerHTML = "☀️ Light";
+      } else {
+        localStorage.setItem("mode", "light");
+        btn.innerHTML = "🌙 Dark";
+      }
+    });
+  </script>
+</body>
+</html>

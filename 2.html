@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registration Form</title>
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f6ff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      margin:0;
+    }
+
+    .form-box{
+      width:340px;
+      background:#fff;
+      padding:22px;
+      border-radius:10px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h2{
+      text-align:center;
+      margin:0 0 18px;
+    }
+
+    label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:14px;
+      font-weight:600;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      outline:none;
+      font-size:14px;
+    }
+
+    input:focus{
+      border-color:#4f46e5;
+      box-shadow:0 0 0 3px rgba(79,70,229,0.15);
+    }
+
+    .error{
+      color:#e11d48;
+      font-size:12px;
+      margin-top:5px;
+      display:none;
+    }
+
+    button{
+      width:100%;
+      padding:10px;
+      margin-top:16px;
+      border:none;
+      background:#4f46e5;
+      color:white;
+      font-size:15px;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    button:hover{
+      background:#4338ca;
+    }
+
+    .success{
+      margin-top:12px;
+      text-align:center;
+      color:green;
+      font-size:14px;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-box">
+    <h2>Register</h2>
+
+    <form id="regForm">
+      <label>Name</label>
+      <input type="text" id="name" placeholder="Enter your name">
+      <div class="error" id="nameErr">Name is required</div>
+
+      <label>Email</label>
+      <input type="text" id="email" placeholder="Enter your email">
+      <div class="error" id="emailErr">Enter a valid email</div>
+
+      <label>Password</label>
+      <input type="password" id="pass" placeholder="Enter password">
+      <div class="error" id="passErr">Password is required</div>
+
+      <label>Confirm Password</label>
+      <input type="password" id="cpass" placeholder="Confirm password">
+      <div class="error" id="cpassErr">Passwords do not match</div>
+
+      <button type="submit">Create Account</button>
+      <div class="success" id="successMsg">✅ Registration Successful!</div>
+    </form>
+  </div>
+
+<script>
+  const form = document.getElementById("regForm");
+
+  function showError(id, msg){
+    const el = document.getElementById(id);
+    el.innerText = msg;
+    el.style.display = "block";
+  }
+
+  function hideError(id){
+    document.getElementById(id).style.display = "none";
+  }
+
+  function validEmail(email){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let pass = document.getElementById("pass").value.trim();
+    let cpass = document.getElementById("cpass").value.trim();
+
+    let ok = true;
+    document.getElementById("successMsg").style.display = "none";
+
+    // Name
+    if(name === ""){
+      showError("nameErr", "Name is required");
+      ok = false;
+    } else hideError("nameErr");
+
+    // Email
+    if(email === ""){
+      showError("emailErr", "Email is required");
+      ok = false;
+    } else if(!validEmail(email)){
+      showError("emailErr", "Enter a valid email (example@gmail.com)");
+      ok = false;
+    } else hideError("emailErr");
+
+    // Password
+    if(pass === ""){
+      showError("passErr", "Password is required");
+      ok = false;
+    } else hideError("passErr");
+
+    // Confirm password
+    if(cpass === ""){
+      showError("cpassErr", "Confirm password is required");
+      ok = false;
+    } else if(pass !== cpass){
+      showError("cpassErr", "Passwords do not match");
+      ok = false;
+    } else hideError("cpassErr");
+
+    // If all valid
+    if(ok){
+      document.getElementById("successMsg").style.display = "block";
+      form.reset();
+    }
+  });
+
+  // Live error remove while typing
+  ["name","email","pass","cpass"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", ()=>{
+      if(id==="name") hideError("nameErr");
+      if(id==="email") hideError("emailErr");
+      if(id==="pass") hideError("passErr");
+      if(id==="cpass") hideError("cpassErr");
+      document.getElementById("successMsg").style.display = "none";
+    });
+  });
+</script>
+
+</body>
+</html>

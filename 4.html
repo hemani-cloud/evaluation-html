@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BMI Calculator</title>
+
+  <style>
+    body{
+      font-family: Arial;
+      background:#f4f6ff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+
+    .box{
+      background:white;
+      padding:25px;
+      width:320px;
+      border-radius:10px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.15);
+      text-align:center;
+    }
+
+    h2{
+      margin-bottom:15px;
+    }
+
+    input{
+      width:90%;
+      padding:10px;
+      margin:8px 0;
+      border:1px solid #ccc;
+      border-radius:6px;
+    }
+
+    button{
+      padding:10px 15px;
+      margin-top:10px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:14px;
+    }
+
+    .calc{
+      background:#4f46e5;
+      color:white;
+    }
+
+    .reset{
+      background:#e11d48;
+      color:white;
+      margin-left:10px;
+    }
+
+    #result{
+      margin-top:15px;
+      padding:12px;
+      border-radius:8px;
+      font-weight:bold;
+      display:none;
+      color:white;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>BMI Calculator</h2>
+
+  <input type="number" id="height" placeholder="Enter height (cm)">
+  <input type="number" id="weight" placeholder="Enter weight (kg)">
+
+  <br>
+  <button class="calc" onclick="calculateBMI()">Calculate</button>
+  <button class="reset" onclick="resetBMI()">Reset</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+function calculateBMI(){
+  let h = document.getElementById("height").value;
+  let w = document.getElementById("weight").value;
+  let result = document.getElementById("result");
+
+  if(h==="" || w===""){
+    alert("Please enter height and weight");
+    return;
+  }
+
+  let heightMeter = h/100;
+  let bmi = w / (heightMeter * heightMeter);
+  bmi = bmi.toFixed(2);
+
+  let category = "";
+  
+  if(bmi < 18.5){
+    category = "Underweight";
+    result.style.background = "orange";
+  }
+  else if(bmi >= 18.5 && bmi < 25){
+    category = "Normal";
+    result.style.background = "green";
+  }
+  else{
+    category = "Overweight";
+    result.style.background = "red";
+  }
+
+  result.style.display="block";
+  result.innerHTML = "BMI: " + bmi + "<br>" + category;
+}
+
+function resetBMI(){
+  document.getElementById("height").value="";
+  document.getElementById("weight").value="";
+  document.getElementById("result").style.display="none";
+}
+</script>
+
+</body>
+</html>

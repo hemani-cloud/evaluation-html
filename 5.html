@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Generator</title>
+
+  <style>
+    :root{
+      --bg:#f4f6ff;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --primary:#4f46e5;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      padding:18px;
+      display:grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap:16px;
+    }
+
+    .panel{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    h2{ margin:0 0 12px; }
+    label{
+      display:block;
+      font-size:13px;
+      margin:10px 0 6px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    input, textarea{
+      width:100%;
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      outline:none;
+      font-size:14px;
+      background:#fff;
+    }
+
+    input:focus, textarea:focus{
+      border-color: var(--primary);
+      box-shadow:0 0 0 3px rgba(79,70,229,0.15);
+    }
+
+    textarea{ min-height:90px; resize:vertical; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+
+    .btns{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      padding:10px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:14px;
+    }
+
+    .btn-primary{ background:var(--primary); color:white; }
+    .btn-gray{ background:#111827; color:white; }
+    .btn-outline{
+      background:white;
+      border:1px solid var(--border);
+      color:var(--text);
+    }
+
+    /* Resume preview */
+    .resume{
+      background:white;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+    }
+
+    .resume-inner{
+      padding:24px;
+    }
+
+    .r-header{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid var(--border);
+      padding-bottom:12px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .r-name{
+      font-size:28px;
+      font-weight:800;
+      margin:0;
+      line-height:1.1;
+    }
+
+    .r-title{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .r-contact{
+      text-align:right;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+    .r-contact a{ color:inherit; text-decoration:none; }
+
+    .section{
+      margin-top:14px;
+    }
+    .section h3{
+      margin:0 0 8px;
+      font-size:14px;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color:#111827;
+    }
+    .section p, .section li{
+      margin:0;
+      color:#111827;
+      font-size:14px;
+      line-height:1.55;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .chip{
+      border:1px solid var(--border);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:13px;
+      color:#111827;
+      background:#fafafa;
+    }
+
+    .item{
+      margin-bottom:10px;
+      padding-bottom:10px;
+      border-bottom:1px dashed var(--border);
+    }
+    .item:last-child{ border-bottom:none; padding-bottom:0; margin-bottom:0; }
+
+    .item-title{
+      font-weight:800;
+      margin-bottom:3px;
+    }
+    .item-sub{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:6px;
+      font-weight:700;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .container{ grid-template-columns:1fr; }
+      .r-contact{ text-align:left; }
+      .two-col{ grid-template-columns:1fr; }
+    }
+
+    /* Print / PDF styles */
+    @media print{
+      body{ background:white; }
+      .container{ display:block; padding:0; margin:0; }
+      .panel.form-panel{ display:none; } /* hide form when printing */
+      .panel.preview-panel{
+        box-shadow:none;
+        border:none;
+        padding:0;
+      }
+      .resume{ border:none; border-radius:0; }
+      .resume-inner{ padding:18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- FORM -->
+    <div class="panel form-panel">
+      <h2>Resume Generator</h2>
+
+      <label>Full Name</label>
+      <input id="name" placeholder="e.g., Hemalatha" />
+
+      <label>Job Title (optional)</label>
+      <input id="title" placeholder="e.g., Python Full Stack Developer" />
+
+      <div class="row">
+        <div>
+          <label>Email</label>
+          <input id="email" placeholder="e.g., you@gmail.com" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input id="phone" placeholder="e.g., +91 98765 43210" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Location</label>
+          <input id="location" placeholder="e.g., Chennai, India" />
+        </div>
+        <div>
+          <label>LinkedIn / Portfolio</label>
+          <input id="link" placeholder="e.g., linkedin.com/in/..." />
+        </div>
+      </div>
+
+      <label>Summary</label>
+      <textarea id="summary" placeholder="Write a short professional summary..."></textarea>
+
+      <label>Skills (comma separated)</label>
+      <input id="skills" placeholder="HTML, CSS, JavaScript, Django, React..." />
+
+      <label>Experience (one job per line: Role | Company | Years | Details)</label>
+      <textarea id="experience" placeholder="Frontend Developer | ABC Pvt Ltd | 2023-2025 | Built responsive UI screens..."></textarea>
+
+      <label>Education (one per line: Degree | College | Year)</label>
+      <textarea id="education" placeholder="B.Sc Computer Science | XYZ College | 2022"></textarea>
+
+      <label>Projects (one per line: Project | Tech | Details)</label>
+      <textarea id="projects" placeholder="Quiz App | React, Django | Timer-based quiz with results storage..."></textarea>
+
+      <div class="btns">
+        <button class="btn-primary" id="btnGenerate" type="button">Generate Preview</button>
+        <button class="btn-gray" id="btnPDF" type="button">Download PDF</button>
+        <button class="btn-outline" id="btnReset" type="button">Reset</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="panel preview-panel">
+      <h2>Preview</h2>
+
+      <!-- This section will be converted to PDF -->
+      <div class="resume" id="resumeArea">
+        <div class="resume-inner">
+          <div class="r-header">
+            <div>
+              <h1 class="r-name" id="pName">Your Name</h1>
+              <div class="r-title" id="pTitle">Your Job Title</div>
+            </div>
+            <div class="r-contact">
+              <div id="pEmail">you@email.com</div>
+              <div id="pPhone">+91 XXXXX XXXXX</div>
+              <div id="pLocation">Your Location</div>
+              <div id="pLink">yourlink.com</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Summary</h3>
+            <p id="pSummary">Write a short summary to show here.</p>
+          </div>
+
+          <div class="two-col">
+            <div class="section">
+              <h3>Skills</h3>
+              <div class="chips" id="pSkills"></div>
+            </div>
+
+            <div class="section">
+              <h3>Education</h3>
+              <div id="pEducation"></div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Experience</h3>
+            <div id="pExperience"></div>
+          </div>
+
+          <div class="section">
+            <h3>Projects</h3>
+            <div id="pProjects"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF library (works in browser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    // Helpers
+    function escapeHtml(str){
+      return (str || "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function splitLines(text){
+      return (text || "")
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+    }
+
+    function splitComma(text){
+      return (text || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    // Generate preview
+    function generatePreview(){
+      const name = document.getElementById("name").value.trim() || "Your Name";
+      const title = document.getElementById("title").value.trim() || "Your Job Title";
+      const email = document.getElementById("email").value.trim() || "you@email.com";
+      const phone = document.getElementById("phone").value.trim() || "+91 XXXXX XXXXX";
+      const location = document.getElementById("location").value.trim() || "Your Location";
+      const link = document.getElementById("link").value.trim() || "yourlink.com";
+      const summary = document.getElementById("summary").value.trim() || "Write a short summary to show here.";
+      const skills = splitComma(document.getElementById("skills").value);
+      const expLines = splitLines(document.getElementById("experience").value);
+      const eduLines = splitLines(document.getElementById("education").value);
+      const projLines = splitLines(document.getElementById("projects").value);
+
+      document.getElementById("pName").textContent = name;
+      document.getElementById("pTitle").textContent = title;
+
+      document.getElementById("pEmail").textContent = email;
+      document.getElementById("pPhone").textContent = phone;
+      document.getElementById("pLocation").textContent = location;
+      document.getElementById("pLink").textContent = link;
+
+      document.getElementById("pSummary").textContent = summary;
+
+      // Skills chips
+      const skillsBox = document.getElementById("pSkills");
+      skillsBox.innerHTML = "";
+      (skills.length ? skills : ["Add skills like HTML, CSS, JS"]).forEach(sk => {
+        const div = document.createElement("div");
+        div.className = "chip";
+        div.textContent = sk;
+        skillsBox.appendChild(div);
+      });
+
+      // Education
+      const eduBox = document.getElementById("pEducation");
+      eduBox.innerHTML = "";
+      (eduLines.length ? eduLines : ["Degree | College | Year"]).forEach(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const degree = parts[0] || line;
+        const college = parts[1] || "";
+        const year = parts[2] || "";
+        const block = document.createElement("div");
+        block.className = "item";
+        block.innerHTML =
+          `<div class="item-title">${escapeHtml(degree)}</div>` +
+          `<div class="item-sub">${escapeHtml([college, year].filter(Boolean).join(" • "))}</div>`;
+        eduBox.appendChild(block);
+      });
+
+      // Experience
+      const expBox = document.getElementById("pExperience");
+      expBox.innerHTML = "";
+      (expLines.length ? expLines : ["Role | Company | Years | Details"]).forEach(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const role = parts[0] || line;
+        const company = parts[1] || "";
+        const years = parts[2] || "";
+        const details = parts[3] || "";
+        const block = document.createElement("div");
+        block.className = "item";
+        block.innerHTML =
+          `<div class="item-title">${escapeHtml(role)}</div>` +
+          `<div class="item-sub">${escapeHtml([company, years].filter(Boolean).join(" • "))}</div>` +
+          `<p>${escapeHtml(details)}</p>`;
+        expBox.appendChild(block);
+      });
+
+      // Projects
+      const projBox = document.getElementById("pProjects");
+      projBox.innerHTML = "";
+      (projLines.length ? projLines : ["Project | Tech | Details"]).forEach(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const proj = parts[0] || line;
+        const tech = parts[1] || "";
+        const details = parts[2] || "";
+        const block = document.createElement("div");
+        block.className = "item";
+        block.innerHTML =
+          `<div class="item-title">${escapeHtml(proj)}</div>` +
+          `<div class="item-sub">${escapeHtml(tech)}</div>` +
+          `<p>${escapeHtml(details)}</p>`;
+        projBox.appendChild(block);
+      });
+    }
+
+    // Download PDF
+    function downloadPDF(){
+      generatePreview(); // ensure latest
+      const element = document.getElementById("resumeArea");
+
+      const opt = {
+        margin: 8,
+        filename: "resume.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function resetAll(){
+      document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+      generatePreview();
+    }
+
+    // Events
+    document.getElementById("btnGenerate").addEventListener("click", generatePreview);
+    document.getElementById("btnPDF").addEventListener("click", downloadPDF);
+    document.getElementById("btnReset").addEventListener("click", resetAll);
+
+    // Initial preview
+    generatePreview();
+  </script>
+</body>
+</html>
